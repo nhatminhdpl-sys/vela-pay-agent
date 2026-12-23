@@ -1,0 +1,153 @@
+{
+  "brand": "Vela PayAgent",
+  "name": "Vela PayAgent",
+  "version": "1.0.0",
+  "spec_profile": "worldwide-agentic-web-mvp-0.3",
+  "description": "Offline-first agentic payment diagnostics & deterministic BigInt settlement reconciliation website exposing WebMCP and WWAW tools with zero network transmission.",
+  "homepage": "./index.html",
+  "license": "MIT",
+  "privacy": {
+    "offline_first": true,
+    "zero_network_telemetry": true,
+    "pci_pan_masking": true,
+    "csp_policy": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'"
+  },
+  "networks": [
+    {
+      "name": "vela_payagent",
+      "front_man": "payagent_orchestrator",
+      "hocon": "./networks/vela_payagent.network.json",
+      "description": "Multi-agent payment inspection & deterministic reconciliation network (EMVCo QR, ISO 8583, BigInt CSV reconciliation, WebCrypto HMAC-SHA256).",
+      "tags": [
+        "fintech",
+        "payments",
+        "reconciliation",
+        "emvco-qr",
+        "iso8583",
+        "webmcp",
+        "offline-first"
+      ]
+    }
+  ],
+  "llm_router": {
+    "mode": "deterministic-local-first",
+    "compatible_endpoints": [
+      "https://api.otari.ai/api/v1"
+    ],
+    "requires_external_llm_for_tools": false
+  },
+  "allowed_peers": [
+    "https://worldwideagenticweb.org"
+  ],
+  "sample_queries": [
+    "Inspect this VietQR payload and verify its CRC-16/CCITT-FALSE checksum.",
+    "Decode this ISO 8583 0210 message bitmap and mask PCI cardholder fields.",
+    "Reconcile ledger CSV against bank settlement CSV using exact BigInt minor units.",
+    "Verify this payment webhook HMAC-SHA256 signature locally with WebCrypto."
+  ],
+  "actions": {
+    "transport": ["webmcp", "in-page-dispatch"],
+    "agentTools": [
+      {
+        "name": "inspect_emvco_qr",
+        "title": "Inspect EMVCo Payment QR",
+        "readOnly": true,
+        "confirmationRequired": false,
+        "description": "Parse an EMVCo Merchant-Presented QR payload (VietQR, PromptPay, Pix, PayNow) into TLV tags and verify CRC-16/CCITT-FALSE.",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["payload"],
+          "properties": {
+            "payload": {
+              "type": "string",
+              "minLength": 12,
+              "description": "Raw EMVCo QR string starting with 000201 and ending with CRC tag 6304XXXX."
+            }
+          }
+        }
+      },
+      {
+        "name": "decode_iso8583_bitmap",
+        "title": "Decode ISO 8583 MTI & Bitmap",
+        "readOnly": true,
+        "confirmationRequired": false,
+        "description": "Decode ISO 8583 MTI, primary/secondary 64/128-bit bitmap, and present data elements with PCI-safe masking.",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["message"],
+          "properties": {
+            "message": {
+              "type": "string",
+              "minLength": 20,
+              "description": "ISO 8583 message starting with 4-digit MTI and 16- or 32-hex-char bitmap."
+            }
+          }
+        }
+      },
+      {
+        "name": "reconcile_settlement_csv",
+        "title": "Reconcile Settlement CSV (BigInt)",
+        "readOnly": true,
+        "confirmationRequired": false,
+        "description": "Reconcile ledger CSV against settlement CSV using exact BigInt minor-unit integer math and compute a SHA-256 audit hash.",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ledgerCsv", "settlementCsv"],
+          "properties": {
+            "ledgerCsv": {
+              "type": "string",
+              "minLength": 10,
+              "description": "Internal ledger CSV with header row."
+            },
+            "settlementCsv": {
+              "type": "string",
+              "minLength": 10,
+              "description": "Settlement CSV with header row."
+            }
+          }
+        }
+      },
+      {
+        "name": "verify_webhook_hmac",
+        "title": "Verify Webhook HMAC-SHA256",
+        "readOnly": true,
+        "confirmationRequired": false,
+        "description": "Verify a webhook HMAC-SHA256 signature via WebCrypto crypto.subtle with constant-time comparison.",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["payload", "secret", "signature"],
+          "properties": {
+            "payload": {
+              "type": "string",
+              "description": "Raw webhook body string."
+            },
+            "secret": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Shared HMAC secret."
+            },
+            "signature": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Hex, sha256=hex, base64, or t=...,v1=... signature header."
+            },
+            "toleranceSeconds": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Optional replay window tolerance in seconds."
+            },
+            "nowEpochSeconds": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Optional clock override in epoch seconds."
+            }
+          }
+        }
+      }
+    ]
+  }
+}

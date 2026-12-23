@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';"
+  >
+  <title>Vela PayAgent — Offline-First Agentic Payment &amp; Reconciliation</title>
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="alternate" type="application/json" href="./.well-known/agent-manifest.json" title="WWAW Agent Manifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">VP</div>
+      <div>
+        <h1>Vela PayAgent</h1>
+        <p class="subtitle">Offline-First Agentic Payment Diagnostics &amp; BigInt Reconciliation</p>
+      </div>
+    </div>
+    <div class="status-pills" aria-label="Runtime status indicators">
+      <span class="pill pill-privacy" id="pill-privacy">0 Network Calls &bull; Client-Only</span>
+      <span class="pill pill-spec" id="pill-wwaw">WWAW MVP 0.3 Manifest</span>
+      <span class="pill pill-webmcp" id="pill-webmcp">WebMCP: Checking...</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel tools-panel" aria-labelledby="tools-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="tools-heading">Deterministic Payment Tools</h2>
+          <p class="panel-note">Public open standards only. Zero backend, zero floating-point money math, PCI-safe masking.</p>
+        </div>
+      </div>
+
+      <div class="tab-bar" role="tablist" aria-label="Payment Tools">
+        <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="qr">
+          1. EMVCo QR
+        </button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="iso">
+          2. ISO 8583 Bitmap
+        </button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="csv">
+          3. BigInt CSV Reconcile
+        </button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="hmac">
+          4. Webhook HMAC
+        </button>
+      </div>
+
+      <!-- Tab 1: EMVCo QR -->
+      <div class="tab-pane is-active" id="pane-qr" role="tabpanel">
+        <div class="preset-row">
+          <button type="button" class="btn-secondary" id="btn-qr-vietqr">Load VietQR</button>
+          <button type="button" class="btn-secondary" id="btn-qr-promptpay">Load PromptPay</button>
+          <button type="button" class="btn-secondary" id="btn-qr-pix">Load Pix</button>
+          <button type="button" class="btn-secondary" id="btn-qr-tamper">Tamper CRC</button>
+        </div>
+        <label class="field-label" for="input-qr-payload">EMVCo Merchant-Presented QR Payload</label>
+        <textarea id="input-qr-payload" rows="4" spellcheck="false"></textarea>
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="btn-run-qr">Run inspect_emvco_qr</button>
+        </div>
+      </div>
+
+      <!-- Tab 2: ISO 8583 -->
+      <div class="tab-pane" id="pane-iso" role="tabpanel">
+        <div class="preset-row">
+          <button type="button" class="btn-secondary" id="btn-iso-0200">Load 0200 (64-bit)</button>
+          <button type="button" class="btn-secondary" id="btn-iso-0210">Load 0210 (128-bit)</button>
+        </div>
+        <label class="field-label" for="input-iso-message">ISO 8583 MTI + Hex Bitmap + Data Elements</label>
+        <textarea id="input-iso-message" rows="4" spellcheck="false"></textarea>
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="btn-run-iso">Run decode_iso8583_bitmap</button>
+        </div>
+      </div>
+
+      <!-- Tab 3: CSV Reconciliation -->
+      <div class="tab-pane" id="pane-csv" role="tabpanel">
+        <div class="preset-row">
+          <button type="button" class="btn-secondary" id="btn-csv-sample">Load Multi-Currency Sample</button>
+        </div>
+        <div class="split-inputs">
+          <div>
+            <label class="field-label" for="input-csv-ledger">Internal Ledger CSV</label>
+            <textarea id="input-csv-ledger" rows="7" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="input-csv-settlement">Bank / PSP Settlement CSV</label>
+            <textarea id="input-csv-settlement" rows="7" spellcheck="false"></textarea>
+          </div>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="btn-run-csv">Run reconcile_settlement_csv</button>
+        </div>
+      </div>
+
+      <!-- Tab 4: Webhook HMAC -->
+      <div class="tab-pane" id="pane-hmac" role="tabpanel">
+        <div class="preset-row">
+          <button type="button" class="btn-secondary" id="btn-hmac-valid">Load Valid Vector</button>
+          <button type="button" class="btn-secondary" id="btn-hmac-tamper">Tamper Body</button>
+        </div>
+        <label class="field-label" for="input-hmac-payload">Raw Webhook Payload</label>
+        <textarea id="input-hmac-payload" rows="3" spellcheck="false"></textarea>
+        <div class="split-inputs">
+          <div>
+            <label class="field-label" for="input-hmac-secret">Signing Secret</label>
+            <input type="text" id="input-hmac-secret" spellcheck="false">
+          </div>
+          <div>
+            <label class="field-label" for="input-hmac-signature">Signature Header</label>
+            <input type="text" id="input-hmac-signature" spellcheck="false">
+          </div>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="btn-run-hmac">Run verify_webhook_hmac</button>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-header">
+          <span class="result-title">Deterministic Output</span>
+          <span class="result-meta" id="tool-result-meta">Ready</span>
+        </div>
+        <pre class="json-view" id="tool-result-json">Run any tool to inspect structured JSON output.</pre>
+      </div>
+    </section>
+
+    <aside class="panel agent-panel" aria-labelledby="agent-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="agent-heading">Agent Simulator &amp; Discovery</h2>
+          <p class="panel-note">Test autonomous WWAW / WebMCP tool orchestration in 1 click.</p>
+        </div>
+      </div>
+
+      <div class="discovery-card" id="discovery-summary">
+        <div class="kv-row">
+          <span class="kv-key">Manifest</span>
+          <a class="kv-val" href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Well-Known</span>
+          <a class="kv-val" href="./.well-known/agent-manifest.json" target="_blank" rel="noopener">/.well-known/agent-manifest.json</a>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Network</span>
+          <a class="kv-val" href="./networks/vela_payagent.network.json" target="_blank" rel="noopener">vela_payagent.network.json</a>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Front Agent</span>
+          <span class="kv-val" id="discovery-front-agent">payagent_orchestrator</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Exposed Tools</span>
+          <span class="kv-val" id="discovery-tool-count">4 read-only tools</span>
+        </div>
+      </div>
+
+      <div class="simulator-box">
+        <h3>1-Click Autonomous Playbooks</h3>
+        <div class="preset-row">
+          <button type="button" class="btn-accent" id="btn-playbook-full">
+            Run Full Merchant Audit (4 Tools)
+          </button>
+          <button type="button" class="btn-secondary" id="btn-playbook-quick">
+            QR + Webhook Check (2 Tools)
+          </button>
+        </div>
+        <div class="playbook-verdict" id="playbook-verdict">
+          Click a playbook to watch <code>payagent_orchestrator</code> invoke local tools with JSON Schema validation.
+        </div>
+      </div>
+
+      <div class="simulator-box">
+        <h3>Raw Agent Tool Call</h3>
+        <label class="field-label" for="select-agent-tool">Select Tool</label>
+        <select id="select-agent-tool">
+          <option value="inspect_emvco_qr">inspect_emvco_qr</option>
+          <option value="decode_iso8583_bitmap">decode_iso8583_bitmap</option>
+          <option value="reconcile_settlement_csv">reconcile_settlement_csv</option>
+          <option value="verify_webhook_hmac">verify_webhook_hmac</option>
+        </select>
+        <label class="field-label" for="input-agent-args">JSON Arguments</label>
+        <textarea id="input-agent-args" rows="4" spellcheck="false"></textarea>
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="btn-dispatch-agent">Invoke Tool as Agent</button>
+        </div>
+      </div>
+
+      <div class="audit-section">
+        <div class="audit-header">
+          <h3>Agent Action Audit Log (<span id="audit-count">0</span>)</h3>
+          <div class="audit-actions">
+            <button type="button" class="btn-small" id="btn-export-audit">Export JSON</button>
+            <button type="button" class="btn-small" id="btn-clear-audit">Clear</button>
+          </div>
+        </div>
+        <div class="audit-list" id="audit-log-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
