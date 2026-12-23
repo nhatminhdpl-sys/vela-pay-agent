@@ -1,0 +1,51 @@
+{
+  "network_name": "vela_payagent",
+  "spec_profile": "worldwide-agentic-web-mvp-0.3",
+  "front_man": "payagent_orchestrator",
+  "execution_boundary": "browser-only-zero-network",
+  "agents": [
+    {
+      "name": "payagent_orchestrator",
+      "role": "Front Agent / Payment Operations Router",
+      "instructions": "Route incoming payment inspection, ISO 8583 debugging, settlement reconciliation, and webhook verification tasks to deterministic local WebMCP tools. Never transmit PANs, secrets, or ledger CSVs over the network.",
+      "tools": [
+        "qr_inspector",
+        "iso_decoder",
+        "reconciliation_auditor",
+        "webhook_verifier"
+      ]
+    },
+    {
+      "name": "qr_inspector",
+      "role": "EMVCo QR Specialist",
+      "instructions": "Parse EMVCo Merchant-Presented QR TLV sequences and validate CRC-16/CCITT-FALSE checksums.",
+      "tools": [
+        "website_inspect_emvco_qr"
+      ]
+    },
+    {
+      "name": "iso_decoder",
+      "role": "ISO 8583 Protocol Specialist",
+      "instructions": "Decode ISO 8583 MTI and 64/128-bit bitmaps while strictly masking PCI cardholder fields.",
+      "tools": [
+        "website_decode_iso8583_bitmap"
+      ]
+    },
+    {
+      "name": "reconciliation_auditor",
+      "role": "Settlement Reconciliation Auditor",
+      "instructions": "Reconcile ledger and settlement CSVs using exact BigInt minor-unit integer math and produce SHA-256 audit digests.",
+      "tools": [
+        "website_reconcile_settlement_csv"
+      ]
+    },
+    {
+      "name": "webhook_verifier",
+      "role": "Webhook Cryptography Verifier",
+      "instructions": "Verify webhook HMAC-SHA256 signatures via WebCrypto crypto.subtle and check replay tolerance windows.",
+      "tools": [
+        "website_verify_webhook_hmac"
+      ]
+    }
+  ]
+}
